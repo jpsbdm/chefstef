@@ -1,15 +1,9 @@
-import { drizzle } from "drizzle-orm/mysql2";
-import mysql from "mysql2/promise";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
 import * as schema from "@/db/schema";
 
 const connectionString = process.env.DATABASE_URL;
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set");
-}
-
-// For serverless (Vercel): use a single connection per invocation or pool with small size.
-// TiDB Cloud requires SSL: ssl is in the connection string.
-const pool = mysql.createPool(connectionString);
-
-export const db = drizzle(pool, { schema, mode: "default" });
+// Allow build without DATABASE_URL; at runtime auth and queries need it.
+export const db: MySql2Database<typeof schema> | null = connectionString
+  ? drizzle(connectionString, { schema, mode: "default" })
+  : null;
