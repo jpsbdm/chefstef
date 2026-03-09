@@ -9,12 +9,24 @@ const JWT_SECRET = new TextEncoder().encode(
 
 const publicPaths = ["/login"];
 
+/** Em desenvolvimento sem DATABASE_URL: ignora login para poder testar a aplicação. */
+function isDevSkipAuth(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    (process.env.SKIP_AUTH === "1" || !process.env.DATABASE_URL)
+  );
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (publicPaths.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();
   }
   if (pathname.startsWith("/_next") || pathname.startsWith("/favicon") || pathname.includes(".")) {
+    return NextResponse.next();
+  }
+
+  if (isDevSkipAuth()) {
     return NextResponse.next();
   }
 
